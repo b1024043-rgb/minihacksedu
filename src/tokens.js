@@ -1,0 +1,97 @@
+//Figmaメタ情報
+
+
+export const colors = {
+  // Figmaバリアブルコレクション
+  white: '#ffffff',
+  gray: {
+    50: '#f9fafb',
+    100: '#f3f4f6',
+    200: '#e5e7eb',
+    300: '#d1d5db',
+    400: '#9ca3af',
+    500: '#6b7280',
+    600: '#4b5563',
+    700: '#374151',
+    800: '#1f2937',
+    900: '#111827',
+  },
+  // ボタン押したときの反応色
+  purple: {
+    100: '#f3e8ff',
+    200: '#e9d5ff',
+    300: '#d8b4fe',
+    400: '#c084fc',
+    500: '#a855f7',
+    600: '#9333ea',
+    700: '#7e22ce',
+  },
+  black: '#000000',
+}
+
+export const typography = {
+  fontFamilies: {
+    sans: "'Noto Sans JP', system-ui, 'Segoe UI', Roboto, sans-serif",
+    mono: "ui-monospace, 'Courier New', monospace",
+  },
+  fontSizes: {
+    xs: '11px',
+    sm: '13px',
+    base: '16px',//基本サイズ
+    md: '18px',
+    lg: '20px',
+    xl: '24px',
+    '2xl': '32px',
+  },
+  fontWeights: {
+    normal: 400,
+    medium: 500,
+    bold: 700,
+  },
+  lineHeights: {
+    tight: 1.2,
+    normal: 1.5,
+    relaxed: 1.75,
+  },
+}
+
+//空白ルール・4の倍数でpx指定
+export const spacing = {
+  0: '0px',
+  1: '4px',
+  2: '8px',
+  3: '12px',
+  4: '16px',
+  5: '20px',
+  6: '24px',
+  8: '32px',
+  12: '48px',
+  16: '64px',
+  20: '80px',
+  24: '96px',
+}
+//ボーダーの角の丸みを定義
+export const radii = {
+  none: '0px',
+  sm: '4px',//スモール
+  md: '8px',//ミディアム
+  lg: '12px',//ラージ
+  full: '9999px', // フル？
+}
+//影の情報box-shadowの値を定義
+export const shadows = {
+  sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+  md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+  lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+}
+// Figmaコンポーネント構造（App.jsxからインラインstyleで参照する寸法のみ）
+export const componentStructure = {
+  sidebar: {//サイドバーの幅とアイテム
+    width: '77px',
+    items: ['Home', 'Post', 'Year'],
+  },
+  noteCard: {//ノートカードのサムネイルの幅と高さ
+    thumbnailWidth: '80px',
+    thumbnailHeight: '56px',
+  },
+}
