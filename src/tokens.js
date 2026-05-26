@@ -17,6 +17,13 @@ export const colors = {
     900: '#111827',
   },
   // ボタン押したときの反応色
+  // TODO [M1-T1] アクセントカラーを purple から indigo に変えてみよう
+  // 1. 下の purple の各カラーコードを indigo のものに書き換える
+  //    indigoの参考値: 100:#e0e7ff  200:#c7d2fe  300:#a5b4fc
+  //                   400:#818cf8  500:#6366f1  600:#4f46e5  700:#4338ca
+  // 2. ファイルを保存してブラウザを確認 → ボタン・バッジが一斉に変わることを確認しよう
+  // 3. なぜ1か所変えるだけで全体に反映されるのかを考えてみよう（tokens.js の役割）
+  // 完成条件: フィルターボタンのアクティブ色・「ノートを投稿」ボタンが indigo になっている
   purple: {
     100: '#f3e8ff',
     200: '#e9d5ff',
@@ -88,7 +95,7 @@ export const shadows = {
 export const componentStructure = {
   sidebar: {//サイドバーの幅とアイテム
     width: '77px',
-    items: ['Home', 'Post', 'Year'],
+    items: ['Home', 'Year'],
   },
   noteCard: {//ノートカードのサムネイルの幅と高さ
     thumbnailWidth: '80px',
