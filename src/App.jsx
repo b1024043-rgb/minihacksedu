@@ -93,6 +93,8 @@ const CLASSES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']
 const YEARS = Array.from({ length: 11 }, (_, i) => 2026 - i)
 const NOTE_TAGS = ['講義', '過去問', '課題']
 
+const SEMESTERS = ['前期', '後期']
+
 const CLASS_LIST = [
   { id: 1, tag: 'ABCDクラス', title: 'オペレーションズリサーチ', semester: '前期', year: 2026 },
   { id: 2, tag: 'EFGクラス',  title: 'アルゴリズム論',           semester: '前期', year: 2026 },
@@ -100,6 +102,8 @@ const CLASS_LIST = [
   { id: 4, tag: 'ABCDクラス', title: '確率論',                   semester: '後期', year: 2026 },
   { id: 5, tag: 'EFGHクラス', title: 'コンピュータネットワーク',  semester: '前期', year: 2026 },
   { id: 6, tag: 'IJKLクラス', title: 'プログラミング言語論',      semester: '後期', year: 2026 },
+  { id: 7, tag: 'ABCDクラス', title: '卒業研究',                  semester: '通年', year: 2026 },
+  { id: 8, tag: 'EFGHクラス', title: '特別演習',                  semester: '通年', year: 2026 },
 ]
 
 const SAMPLE_COMMENTS = [
@@ -242,11 +246,11 @@ function NoteGridCard({ note, bookmarked, onBookmark, onClick }) {
 
 // ─── サイドバー ──────────────────────────────────────────────────
 
-function Sidebar({ currentPage, onNavigate, isYearOpen, onToggleYear, selectedYear, onSelectYear }) {
+function Sidebar({ currentPage, onNavigate, isYearOpen, onToggleYear, selectedYear, onSelectYear, selectedSemesters, onToggleSemester }) {
   return (
-    <div className="flex shrink-0">
+    <div className="flex h-screen shrink-0">
       <aside
-        className="border-r border-gray-200 py-6 flex flex-col items-center gap-6"
+        className="border-r border-gray-200 py-6 flex flex-col items-center gap-6 h-screen"
         style={{ width: componentStructure.sidebar.width }}
       >
         <div className="w-8 h-8 bg-green-500 rounded-lg" />
@@ -276,8 +280,8 @@ function Sidebar({ currentPage, onNavigate, isYearOpen, onToggleYear, selectedYe
 
       {isYearOpen && (
         <aside
-          className="border-r border-gray-200 bg-white shrink-0 flex flex-col"
-          style={{ width: '200px', minHeight: '100vh' }}
+          className="border-r border-gray-200 bg-white shrink-0 flex flex-col h-screen"
+          style={{ width: '200px' }}
         >
           <div className="flex items-center justify-between px-4 pt-5 pb-2">
             <h2 className="text-lg font-normal text-gray-900">年度別</h2>
@@ -290,7 +294,7 @@ function Sidebar({ currentPage, onNavigate, isYearOpen, onToggleYear, selectedYe
               ✕
             </button>
           </div>
-          <div className="flex flex-col items-center gap-3 px-4 pt-4 pb-6 overflow-y-auto">
+          <div className="flex flex-col items-center gap-3 px-4 pt-4 overflow-y-auto flex-1">
             {YEARS.map((y) => (
               <button
                 key={y}
@@ -305,6 +309,26 @@ function Sidebar({ currentPage, onNavigate, isYearOpen, onToggleYear, selectedYe
                 {y}
               </button>
             ))}
+          </div>
+
+          <div className="px-4 py-4 border-t border-gray-100 shrink-0">
+            <p className="text-xs text-gray-400 mb-2">学期</p>
+            <div className="flex gap-2">
+              {SEMESTERS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => onToggleSemester(s)}
+                  className={`flex-1 h-7 rounded-full border text-sm transition-colors ${
+                    selectedSemesters.includes(s)
+                      ? 'bg-purple-500 border-purple-500 text-white'
+                      : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
         </aside>
       )}
@@ -341,7 +365,7 @@ function ClassHeader({ cls, onBack }) {
 
 // ─── 1. Home 画面 ─────────────────────────────────────────────────
 
-function Home({ onSelectClass }) {
+function Home({ onSelectClass, selectedYear, selectedSemesters }) {
   const [selectedGrades, setSelectedGrades] = useState([])
   const [selectedCourses, setSelectedCourses] = useState([])
   const [selectedClasses, setSelectedClasses] = useState([])
@@ -349,30 +373,41 @@ function Home({ onSelectClass }) {
   const toggle = (state, setter, item) =>
     setter(state.includes(item) ? state.filter((s) => s !== item) : [...state, item])
 
+  const filteredClasses = CLASS_LIST.filter((cls) => {
+    if (cls.year !== selectedYear) return false
+    if (selectedSemesters.length === 0) return true
+    if (cls.semester === '通年') return true
+    return selectedSemesters.includes(cls.semester)
+  })
+
   return (
-    <main className="flex-1 overflow-y-auto px-8 py-6">
-      <SearchBar className="mb-6" />
-      <FilterButtonGroup
-        label="学年"
-        items={GRADES}
-        selectedItems={selectedGrades}
-        onToggle={(item) => toggle(selectedGrades, setSelectedGrades, item)}
-      />
-      <FilterButtonGroup
-        label="コース/領域"
-        items={COURSES}
-        selectedItems={selectedCourses}
-        onToggle={(item) => toggle(selectedCourses, setSelectedCourses, item)}
-      />
-      <ClassButtonGroup
-        items={CLASSES}
-        selectedItems={selectedClasses}
-        onToggle={(item) => toggle(selectedClasses, setSelectedClasses, item)}
-      />
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {CLASS_LIST.map((cls) => (
-          <ClassCard key={cls.id} cls={cls} onClick={() => onSelectClass(cls)} />
-        ))}
+    <main className="flex-1 flex flex-col overflow-hidden">
+      <div className="shrink-0 px-8 pt-6 pb-2">
+        <SearchBar className="mb-6" />
+        <FilterButtonGroup
+          label="学年"
+          items={GRADES}
+          selectedItems={selectedGrades}
+          onToggle={(item) => toggle(selectedGrades, setSelectedGrades, item)}
+        />
+        <FilterButtonGroup
+          label="コース/領域"
+          items={COURSES}
+          selectedItems={selectedCourses}
+          onToggle={(item) => toggle(selectedCourses, setSelectedCourses, item)}
+        />
+        <ClassButtonGroup
+          items={CLASSES}
+          selectedItems={selectedClasses}
+          onToggle={(item) => toggle(selectedClasses, setSelectedClasses, item)}
+        />
+      </div>
+      <div className="flex-1 overflow-y-auto px-8 pb-6">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {filteredClasses.map((cls) => (
+            <ClassCard key={cls.id} cls={cls} onClick={() => onSelectClass(cls)} />
+          ))}
+        </div>
       </div>
     </main>
   )
@@ -686,6 +721,12 @@ function App() {
   const [isPostOpen, setIsPostOpen] = useState(false)
   const [isYearOpen, setIsYearOpen] = useState(false)
   const [selectedYear, setSelectedYear] = useState(2026)
+  const [selectedSemesters, setSelectedSemesters] = useState([])
+
+  const toggleSemester = (s) =>
+    setSelectedSemesters((prev) =>
+      prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
+    )
 
   const toggleBookmark = (noteId) =>
     setBookmarkedNoteIds((prev) => {
@@ -704,7 +745,7 @@ function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex h-screen overflow-hidden bg-white">
       <Sidebar
         currentPage={view === 'home' ? 'Home' : 'other'}
         onNavigate={handleNavigate}
@@ -712,6 +753,8 @@ function App() {
         onToggleYear={() => setIsYearOpen((v) => !v)}
         selectedYear={selectedYear}
         onSelectYear={setSelectedYear}
+        selectedSemesters={selectedSemesters}
+        onToggleSemester={toggleSemester}
       />
 
       {view === 'home' && (
@@ -720,6 +763,8 @@ function App() {
             setSelectedClass(cls)
             setView('classNotes')
           }}
+          selectedYear={selectedYear}
+          selectedSemesters={selectedSemesters}
         />
       )}
 
