@@ -192,7 +192,7 @@ const SAMPLE_COMMENTS = [
 //
 // ※ この段階では絞り込みはしなくてよい（M4-T2 で実装する）
 // 確認: 入力内容が入力欄に表示されればOK
-function SearchBar({ placeholder = '検索する', className = '' }) {
+function SearchBar({ placeholder = '授業名・キーワードで検索', className = '' }) {
   return (
     <div className={`relative ${className}`}>
       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
