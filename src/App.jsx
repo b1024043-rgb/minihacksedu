@@ -106,12 +106,17 @@ const CLASS_LIST = [
   { id: 8, tag: 'EFGHクラス', title: '特別演習',                  semester: '通年', year: 2026 },
 ]
 
+// TODO [api]: バックエンド実装後はこのハードコードを削除し GET /api/notes/:id/comments で取得する
+//   - コメント投稿者のアバターURLもレスポンスに含める設計にすること
 const SAMPLE_COMMENTS = [
   { id: 'c1', author: 'popopo', text: 'とてもわかりやすい！',               date: '3分前' },
   { id: 'c2', author: 'hana',   text: 'この部分が特に助かりました',         date: '15分前' },
   { id: 'c3', author: 'masa',   text: 'ありがとうございます！参考になります', date: '1時間前' },
 ]
 
+// TODO [api]: バックエンド実装後はこのハードコードを削除し GET /api/classes/:id/notes で取得する
+//   - 認証ユーザー以外のノートも含めて返すことで他ユーザーのノートが閲覧できるようになる
+//   - 各ノートに author_avatar_url フィールドを追加してアイコン表示に使う
 const SAMPLE_NOTES = [
   { id: 'n1',  classId: 1, author: 'Mike',  tags: ['課題'],  title: '第1回ノート',   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
   { id: 'n2',  classId: 1, author: 'mika',  tags: ['講義'],  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
@@ -226,6 +231,8 @@ function NoteGridCard({ note, bookmarked, onBookmark, onClick }) {
         onClick={onClick}
         className={`w-full ${note.h} ${note.bg} rounded-xl block`}
       />
+      {/* TODO [icon]: 投稿者アバターと名前をカード下に表示する */}
+      {/*   - note.author_avatar_url が取得できたら <img> で表示、未取得はイニシャル円で代替 */}
       <div className="flex items-center mt-1.5 px-0.5">
         <span className="text-xs text-gray-400 flex items-center gap-0.5">
           <HeartIcon className="w-3 h-3" />
@@ -253,6 +260,8 @@ function Sidebar({ currentPage, onNavigate, isYearOpen, onToggleYear, selectedYe
         className="border-r border-gray-200 py-6 flex flex-col items-center gap-6 h-screen"
         style={{ width: componentStructure.sidebar.width }}
       >
+        {/* TODO [icon]: ログインユーザーのアバター画像をここに表示する */}
+        {/*   - 認証後に取得したプロフィール画像URLを <img> で差し替える */}
         <div className="w-8 h-8 bg-green-500 rounded-lg" />
         {componentStructure.sidebar.items.map((item) => {
           const Icon = SIDEBAR_ICONS[item]
@@ -421,6 +430,9 @@ function ClassNotes({ cls, postedNotes, bookmarkedNoteIds, onToggleBookmark, onP
   const myNotes = postedNotes.filter((n) => n.classId === cls.id)
   const hasPosted = myNotes.length > 0
 
+  // TODO [api]: SAMPLE_NOTES を GET /api/classes/:id/notes のレスポンスに差し替える
+  //   - 自分のノート（myNotes）と他ユーザーのノートをサーバー側で統合して返す設計にすると
+  //     フロントでの結合処理（この配列リテラル）が不要になる
   const allNotes = [
     ...myNotes.map((n) => ({ ...n, h: 'h-52', bg: 'bg-purple-100' })),
     ...SAMPLE_NOTES.filter((n) => n.classId === cls.id),
@@ -529,6 +541,8 @@ function NoteDetail({ note, cls, isSaved, onToggleSave, onBack }) {
 
       <div className="flex-1 overflow-y-auto">
         <div className="flex items-center px-4 py-4">
+          {/* TODO [icon]: 投稿者のアバター画像をAPIから取得して表示する */}
+          {/*   - note.author_avatar_url を <img src={note.author_avatar_url}> に差し替える */}
           <div className="w-9 h-9 rounded-full bg-gray-300 mr-3 shrink-0" />
           <span className="font-bold text-gray-900">{note.author}</span>
         </div>
@@ -627,6 +641,9 @@ function PostModal({ cls, onClose, onSubmit }) {
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     )
 
+  // TODO [api]: バックエンド実装後は onSubmit 呼び出しの前に POST /api/notes でサーバーへ送信する
+  //   - 成功レスポンスの note オブジェクト（IDなどサーバー採番の値）を onSubmit に渡す
+  //   - 画像アップロードは multipart/form-data で別途 POST /api/uploads に送る
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!title.trim()) return
