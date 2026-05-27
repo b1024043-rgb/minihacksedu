@@ -1,27 +1,35 @@
 /**
  * App.jsx — Tailwind版
  *
- * Figma自動生成フロー:
- *   Figma (fileKey: 77neMCTDR7RInfWKmqY3xe)
- *     ↓ MCP get_design_context
- *   設計トークン (src/tokens.js)
- *     ↓ Tailwind theme.extend (tailwind.config.js)
- *   JSX + Tailwindクラス（このファイル）
- *     ↓ レンダリング
- *   UIビュー
- *
- * ファイル構成方針（B案：単一ファイル維持）:
- *   ── 1. 共通部品 ──   どの画面からも使える小さな部品（Sidebar / 検索バー / ボタン類 / NoteCard など）
- *   ── 2. Home画面 ──   ノート一覧 + フィルタ（現状の画面）
- *   ── 3. Post画面 ──   投稿画面（スタブ。Figmaから取り込み次第ここに実装）
- *   ── 4. App ──        画面切替（useStateでhome/post/yearを切り替える親）
+ * 画面フロー:
+ *   Home（授業カード一覧）
+ *     ↓ カードクリック
+ *   ClassNotes（タブ + マソンリーグリッド）
+ *     ↓ ノートクリック
+ *   NoteDetail（カルーセル + ♡|💬|🔖|⋯ + コメント展開）
+ *     ↑ 「ノートを投稿」クリック
+ *   PostModal（タグ複数選択 + タイトル + 画像）
  */
 
 import { useState } from 'react'
 import { componentStructure } from './tokens'
 
-//共通部品
-// 検索アイコン（SearchBarで使用）
+// ─── SVGアイコン ─────────────────────────────────────────────────
+
+const HomeIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10.5z" />
+    <path d="M9 21V13h6v8" />
+  </svg>
+)
+
+const CalendarIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </svg>
+)
+
 const SearchIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
     <circle cx="11" cy="11" r="7" />
@@ -29,57 +37,127 @@ const SearchIcon = (props) => (
   </svg>
 )
 
-// Figmaで設計したUI構造をコード上で再現するための定数（Home画面のデータソース）
-const FIGMA_STRUCTURE = {
-  sidebar: componentStructure.sidebar,
-  grades: ['学部1年', '学部2年', '学部3年', '学部4年', '修士1年', '修士2年'],
-  courses: ['情報システムコース', '情報デザインコース', '複雑系コース', '知能システムコース'],
-  classes: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'],
-  notes: [
-    { id: 1, tag: 'ABCDクラス', title: 'オペレーションズリサーチ', year: '前期' },
-    { id: 2, tag: 'EFGクラス', title: '授業名', year: '前期' },
-    { id: 3, tag: 'JKLクラス', title: '授業名', year: '前期' },
-    { id: 4, tag: '', title: '授業名', year: '前期' },
-    { id: 5, tag: '', title: '授業名', year: '前期' },
-    { id: 6, tag: '', title: '授業名', year: '前期' },
-  ],
-}
+const ChevronLeftIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" {...props}>
+    <path d="M15 18l-6-6 6-6" />
+  </svg>
+)
 
-// 検索バー（HomeでもPostでも使う想定の共通部品）
-function SearchBar({ placeholder = '検索する' }) {
+const ChevronRightIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" {...props}>
+    <path d="M9 18l6-6-6-6" />
+  </svg>
+)
+
+const HeartIcon = ({ filled, ...props }) => (
+  <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+  </svg>
+)
+
+const CommentIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  </svg>
+)
+
+const BookmarkIcon = ({ saved, ...props }) => (
+  <svg viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  </svg>
+)
+
+const FlagIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+    <line x1="4" y1="22" x2="4" y2="15" />
+  </svg>
+)
+
+const ImageIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <path d="M21 15l-5-5L5 21" />
+  </svg>
+)
+
+// ─── アイコンマップ（サイドバー用） ─────────────────────────────
+const SIDEBAR_ICONS = { Home: HomeIcon, Year: CalendarIcon }
+
+// ─── 定数・データ ────────────────────────────────────────────────
+
+const GRADES = ['学部1年', '学部2年', '学部3年', '学部4年', '修士1年', '修士2年']
+const COURSES = ['情報システムコース', '情報デザインコース', '複雑系コース', '知能システムコース']
+const CLASSES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']
+const YEARS = Array.from({ length: 11 }, (_, i) => 2026 - i)
+const NOTE_TAGS = ['講義', '過去問', '課題']
+
+const CLASS_LIST = [
+  { id: 1, tag: 'ABCDクラス', title: 'オペレーションズリサーチ', semester: '前期', year: 2026 },
+  { id: 2, tag: 'EFGクラス',  title: 'アルゴリズム論',           semester: '前期', year: 2026 },
+  { id: 3, tag: 'JKLクラス',  title: 'データベース設計',          semester: '後期', year: 2026 },
+  { id: 4, tag: 'ABCDクラス', title: '確率論',                   semester: '後期', year: 2026 },
+  { id: 5, tag: 'EFGHクラス', title: 'コンピュータネットワーク',  semester: '前期', year: 2026 },
+  { id: 6, tag: 'IJKLクラス', title: 'プログラミング言語論',      semester: '後期', year: 2026 },
+]
+
+const SAMPLE_COMMENTS = [
+  { id: 'c1', author: 'popopo', text: 'とてもわかりやすい！',               date: '3分前' },
+  { id: 'c2', author: 'hana',   text: 'この部分が特に助かりました',         date: '15分前' },
+  { id: 'c3', author: 'masa',   text: 'ありがとうございます！参考になります', date: '1時間前' },
+]
+
+const SAMPLE_NOTES = [
+  { id: 'n1',  classId: 1, author: 'Mike',  tags: ['課題'],  title: '第1回ノート',   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
+  { id: 'n2',  classId: 1, author: 'mika',  tags: ['講義'],  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
+  { id: 'n3',  classId: 1, author: 'ren',   tags: ['過去問'], title: '過去問集',     likes: 24, commentCount: 5, date: '1時間前', h: 'h-64', bg: 'bg-stone-200' },
+  { id: 'n4',  classId: 1, author: 'sora',  tags: ['課題'],  title: '課題レポート', likes: 6,  commentCount: 0, date: '2時間前', h: 'h-44', bg: 'bg-zinc-200' },
+  { id: 'n5',  classId: 1, author: 'yui',   tags: ['講義'],  title: '講義ノート',   likes: 31, commentCount: 7, date: '昨日',    h: 'h-72', bg: 'bg-gray-200' },
+  { id: 'n6',  classId: 1, author: 'kai',   tags: ['課題'],  title: 'まとめ資料',   likes: 15, commentCount: 2, date: '昨日',    h: 'h-48', bg: 'bg-slate-300' },
+  { id: 'n7',  classId: 1, author: 'aya',   tags: ['過去問'], title: '解答例',       likes: 42, commentCount: 9, date: '2日前',   h: 'h-40', bg: 'bg-stone-300' },
+  { id: 'n8',  classId: 1, author: 'leo',   tags: ['講義'],  title: '板書メモ',     likes: 19, commentCount: 4, date: '3日前',   h: 'h-60', bg: 'bg-gray-300' },
+  { id: 'n9',  classId: 1, author: 'hana',  tags: ['課題'],  title: 'レポート',     likes: 9,  commentCount: 1, date: '3日前',   h: 'h-56', bg: 'bg-zinc-300' },
+  { id: 'n10', classId: 1, author: 'masa',  tags: ['講義'],  title: 'スライドメモ', likes: 27, commentCount: 6, date: '4日前',   h: 'h-44', bg: 'bg-slate-200' },
+]
+
+// ─── 共通部品 ────────────────────────────────────────────────────
+
+function SearchBar({ className = '' }) {
   return (
-    <div className="relative mb-6 max-w-md">
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+    <div className={`relative ${className}`}>
+      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
         <SearchIcon className="w-4 h-4" />
       </span>
       <input
         type="text"
-        placeholder={placeholder}
-        className="w-full h-[47px] pl-10 pr-4 rounded-full bg-gray-50 border border-gray-200 text-base text-gray-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+        placeholder="検索する"
+        className="w-full h-12 pl-11 pr-4 rounded-full bg-gray-100 border-0 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-200"
       />
     </div>
   )
 }
 
-// フィルターボタン（単体）
 function FilterButton({ active, onClick, children, className = '' }) {
-  const base =
-    'h-7 px-3 rounded-full text-sm border transition-colors'
-  const state = active
-    ? 'bg-purple-500 border-purple-500 text-white'
-    : 'bg-white border-gray-300 text-gray-900 hover:bg-gray-50 hover:border-gray-400'
   return (
-    <button type="button" onClick={onClick} className={`${base} ${state} ${className}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`h-7 px-3 rounded-full text-sm border transition-colors ${
+        active
+          ? 'bg-purple-500 border-purple-500 text-white'
+          : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400'
+      } ${className}`}
+    >
       {children}
     </button>
   )
 }
 
-// フィルターボタンのグループ（学年・コースで使用）
 function FilterButtonGroup({ label, items, selectedItems, onToggle }) {
   return (
-    <div className="mb-6">
-      <p className="font-bold text-sm mb-2 text-gray-900">{label}</p>
+    <div className="mb-5">
+      <p className="text-sm font-bold text-gray-900 mb-2">{label}</p>
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <FilterButton
@@ -95,494 +173,500 @@ function FilterButtonGroup({ label, items, selectedItems, onToggle }) {
   )
 }
 
-// クラス選択ボタン（クラスは多いので小さめサイズ）
 function ClassButtonGroup({ items, selectedItems, onToggle }) {
   return (
     <div>
-      <p className="font-bold text-sm mb-2 text-gray-900">クラス</p>
+      <p className="text-sm font-bold text-gray-900 mb-2">クラス</p>
       <div className="flex flex-wrap gap-2">
-        {items.map((c) => {
-          const active = selectedItems.includes(c)
-          const state = active
-            ? 'bg-purple-500 border-purple-500 text-white'
-            : 'bg-white border-gray-300 text-gray-900 hover:bg-gray-50'
-          return (
-            <button
-              key={c}
-              type="button"
-              onClick={() => onToggle(c)}
-              className={`w-[42px] h-[23px] rounded-full border text-md transition-colors ${state}`}
-            >
-              {c}
-            </button>
-          )
-        })}
+        {items.map((c) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => onToggle(c)}
+            className={`w-[42px] h-6 rounded-full border text-sm transition-colors ${
+              selectedItems.includes(c)
+                ? 'bg-purple-500 border-purple-500 text-white'
+                : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            {c}
+          </button>
+        ))}
       </div>
     </div>
   )
 }
 
-// ノートカード（Home画面のノート一覧で使用）
-function NoteCard({ note, onClick }) {
+function ClassCard({ cls, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-center gap-3 p-2 rounded-md bg-gray-50 hover:bg-gray-100 hover:shadow-md cursor-pointer transition-all text-left">
-      <div
-        className="bg-gray-300 rounded-md shrink-0"
-        style={{
-          width: componentStructure.noteCard.thumbnailWidth,
-          height: componentStructure.noteCard.thumbnailHeight,
-        }}
-      />
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gray-100 hover:shadow-sm transition-all text-left w-full"
+    >
+      <div className="w-[88px] h-[60px] rounded-md bg-gray-300 shrink-0" />
       <div className="flex-1 min-w-0">
-        {note.tag && <p className="text-xs text-gray-600">{note.tag}</p>}
-        <p className="font-bold truncate text-gray-900">{note.title}</p>
-        <p className="text-xs text-gray-500 text-right">{note.year}</p>
+        {cls.tag && <p className="text-xs text-gray-500 mb-0.5">{cls.tag}</p>}
+        <p className="font-bold text-sm text-gray-900 truncate">{cls.title}</p>
+        <p className="text-xs text-gray-400 text-right mt-1">{cls.year}年度 {cls.semester}</p>
       </div>
     </button>
   )
 }
 
-// 年度リスト（新しい順に上から表示：2026 → 2016）
-const YEARS = Array.from({ length: 11 }, (_, i) => 2026 - i)
-
-const LESSON_SESSIONS = [
-  {
-    id: 1,
-    title: '第1回 ガイダンス',
-    notes: [
-      { id: '1-a', author: 'mika', text: '評価方法と課題提出の流れを整理しました。', likes: 124, date: '5分前' },
-      { id: '1-b', author: 'ren', text: '授業全体で使うキーワードをまとめています。', likes: 82, date: '18分前' },
-    ],
-  },
-  {
-    id: 2,
-    title: '第2回 基礎概念',
-    notes: [
-      { id: '2-a', author: 'sora', text: '講義内の例題を図で追えるようにしました。', likes: 96, date: '22分前' },
-      { id: '2-b', author: 'yui', text: '小テスト前に見直すポイントだけ抜粋。', likes: 65, date: '1時間前' },
-    ],
-  },
-  {
-    id: 3,
-    title: '第3回 演習',
-    notes: [
-      { id: '3-a', author: 'kai', text: '演習問題の解き方とつまずきやすい箇所。', likes: 141, date: '2時間前' },
-      { id: '3-b', author: 'aya', text: '板書の補足と参考リンクのメモです。', likes: 73, date: '3時間前' },
-    ],
-  },
-]
-
-// サイドバー（共通：全画面に常駐）
-//   - Home/Post : クリックで画面切替（onNavigate）
-//   - Year      : クリックで右隣のYearパネルをトグル開閉（onToggleYear）
-//                 2026→2016で並ぶ。
-//   props:
-function Sidebar({
-  currentPage,// 'Home' | 'Post'
-  onNavigate,//画面切り替えスイッチ
-  isYearOpen,// Yearパネルの開閉状態を表す真偽値
-  onToggleYear,// Yearパネルの開閉を切り替える関数
-  selectedYear,// 現在選択中の年度（例: 2026）
-  onSelectYear,// 年度を切り替える関数（引数に新しい年度を渡す）
-}) {
+function NoteGridCard({ note, bookmarked, onBookmark, onClick }) {
   return (
-    <div className="flex">
-      {/* アイコン列（常時表示の細い帯） */}
+    <div className="break-inside-avoid mb-3 w-full">
+      <button
+        type="button"
+        onClick={onClick}
+        className={`w-full ${note.h} ${note.bg} rounded-xl block`}
+      />
+      <div className="flex items-center mt-1.5 px-0.5">
+        <span className="text-xs text-gray-400 flex items-center gap-0.5">
+          <HeartIcon className="w-3 h-3" />
+          {note.likes}
+        </span>
+        <div className="flex-1" />
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onBookmark(note.id) }}
+          className={`transition-colors ${bookmarked ? 'text-gray-900' : 'text-gray-400 hover:text-gray-600'}`}
+        >
+          <BookmarkIcon saved={bookmarked} className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── サイドバー ──────────────────────────────────────────────────
+
+function Sidebar({ currentPage, onNavigate, isYearOpen, onToggleYear, selectedYear, onSelectYear }) {
+  return (
+    <div className="flex shrink-0">
       <aside
-        className="border-r border-gray-200 py-6 px-2"
+        className="border-r border-gray-200 py-6 flex flex-col items-center gap-6"
         style={{ width: componentStructure.sidebar.width }}
       >
-        <div className="flex flex-col items-center gap-8">
-          <div className="w-8 h-8 bg-purple-400 rounded-md" />
-          {componentStructure.sidebar.items.map((item) => {
-            // Yearだけは「画面切替」ではなく「パネル開閉」なので分岐
-            const isYear = item === 'Year'
-            const active = isYear ? isYearOpen : currentPage === item
-
-            const handleClick = () => {
-              if (isYear) {
-                onToggleYear()
-              } else {
-                onNavigate(item)
-              }
-            }
-
-            return (
-              <button
-                key={item}
-                type="button"
-                onClick={handleClick}
-                className="flex flex-col items-center gap-1 focus:outline-none"
-              >
-                <div
-                  className={`w-6 h-6 border rounded-sm transition-colors ${
-                    active ? 'bg-purple-500 border-purple-500' : 'border-gray-400'
-                  }`}
-                />
-                <span className={`text-xs ${active ? 'text-purple-600 font-bold' : 'text-gray-900'}`}>
-                  {item}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+        <div className="w-8 h-8 bg-green-500 rounded-lg" />
+        {componentStructure.sidebar.items.map((item) => {
+          const Icon = SIDEBAR_ICONS[item]
+          const isYear = item === 'Year'
+          const active = isYear ? isYearOpen : currentPage === item
+          return (
+            <button
+              key={item}
+              type="button"
+              onClick={() => (isYear ? onToggleYear() : onNavigate(item))}
+              className="flex flex-col items-center gap-1 focus:outline-none"
+            >
+              <Icon
+                className={`w-6 h-6 transition-colors ${
+                  active ? 'text-purple-600' : 'text-gray-400 hover:text-gray-600'
+                }`}
+              />
+              <span className={`text-[10px] ${active ? 'text-purple-600 font-bold' : 'text-gray-400'}`}>
+                {item}
+              </span>
+            </button>
+          )
+        })}
       </aside>
-
 
       {isYearOpen && (
         <aside
-          className="relative border-r border-gray-200 bg-white font-normal text-[14px]"
-          style={{ width: '242px', height: '1446px' }}
+          className="border-r border-gray-200 bg-white shrink-0 flex flex-col"
+          style={{ width: '200px', minHeight: '100vh' }}
         >
-          {/* タイトル「年度別」 — 絶対座標(7, 23) / 72×29 / 24px */}
-          <h2
-            className="absolute text-gray-900 font-normal leading-none"
-            style={{ left: '7px', top: '23px', width: '72px', height: '29px', fontSize: '24px' }}
-          >
-            年度別
-          </h2>
-
-
-          <button
-            type="button"
-            onClick={onToggleYear}
-            aria-label="年度パネルを閉じる"
-            className="absolute flex items-center justify-center text-gray-600 hover:text-gray-900 focus:outline-none"
-            style={{ left: '185px', top: '12px', width: '50px', height: '50px', fontSize: '24px' }}
-          >
-            ✕
-          </button>
-
-
-          {YEARS.map((y, index) => {
-            const active = selectedYear === y
-            const state = active
-              ? 'bg-purple-500 border-purple-500 text-white'
-              : 'bg-white border-gray-300 text-gray-900 hover:bg-gray-50'
-            return (
+          <div className="flex items-center justify-between px-4 pt-5 pb-2">
+            <h2 className="text-lg font-normal text-gray-900">年度別</h2>
+            <button
+              type="button"
+              onClick={onToggleYear}
+              aria-label="年度パネルを閉じる"
+              className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gray-700 text-base"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="flex flex-col items-center gap-3 px-4 pt-4 pb-6 overflow-y-auto">
+            {YEARS.map((y) => (
               <button
                 key={y}
                 type="button"
                 onClick={() => onSelectYear(y)}
-                className={`absolute rounded-full border transition-colors ${state}`}
-                style={{
-                  left: '60px',
-                  top: `${190 + index * 39}px`,
-                  width: '102px',
-                  height: '17px',
-                  fontSize: '14px',
-                }}
+                className={`w-full h-7 rounded-full border text-sm transition-colors ${
+                  selectedYear === y
+                    ? 'bg-purple-500 border-purple-500 text-white'
+                    : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+                }`}
               >
                 {y}
               </button>
-            )
-          })}
+            ))}
+          </div>
         </aside>
       )}
     </div>
   )
 }
-//Home画面
-// 役割: 投稿されたノートを学年・コース・クラスで絞り込んで閲覧する画面
-// 構成: 検索バー → 学年フィルタ → コースフィルタ → クラスフィルタ → ノート一覧
-function Home({ postedNotes, canSortByLikes, archivedSessions, onOpenPost, onUnlockArchive }) {
-  // フィルタの選択状態（Home画面に閉じたstate）
+
+// ─── 授業ヘッダー（ClassNotes / NoteDetail 共通） ────────────────
+
+function ClassHeader({ cls, onBack }) {
+  return (
+    <div className="border-b border-gray-100 px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
+      {onBack && (
+        <button type="button" onClick={onBack} className="text-gray-500 hover:text-gray-700 mr-1">
+          <ChevronLeftIcon className="w-4 h-4" />
+        </button>
+      )}
+      <span className="font-bold text-sm text-gray-900">{cls.title}</span>
+      <span className="text-sm text-gray-400">{cls.year}年度</span>
+      <span className="text-sm text-gray-400">{cls.semester}</span>
+      <span className="text-xs text-gray-300 mx-1">|</span>
+      {NOTE_TAGS.map((tag) => (
+        <button
+          key={tag}
+          className="text-xs flex items-center gap-0.5 text-gray-400 hover:text-gray-600 transition-colors"
+        >
+          <ChevronRightIcon className="w-3 h-3" />
+          {tag}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ─── 1. Home 画面 ─────────────────────────────────────────────────
+
+function Home({ onSelectClass }) {
   const [selectedGrades, setSelectedGrades] = useState([])
   const [selectedCourses, setSelectedCourses] = useState([])
   const [selectedClasses, setSelectedClasses] = useState([])
-  const [selectedLesson, setSelectedLesson] = useState(null)
-  const [sortBySession, setSortBySession] = useState({})
 
-  // 選択トグル：すでに含まれていれば外し、なければ追加する
-  const toggleFilter = (state, setter, item) => {
-    if (state.includes(item)) {
-      setter(state.filter((s) => s !== item))
-    } else {
-      setter([...state, item])
-    }
-  }
-
-  const getSessionNotes = (session) => {
-    const notes = [
-      ...postedNotes.filter((note) => note.sessionId === session.id),
-      ...session.notes,
-    ]
-
-    if (sortBySession[session.id] === 'likes') {
-      return [...notes].sort((a, b) => b.likes - a.likes)
-    }
-
-    return notes
-  }
+  const toggle = (state, setter, item) =>
+    setter(state.includes(item) ? state.filter((s) => s !== item) : [...state, item])
 
   return (
-    <main className="flex-1 p-8 overflow-y-auto">
-      {/* 検索バー */}
-      <SearchBar />
-
-      {/* 学年フィルタ */}
+    <main className="flex-1 overflow-y-auto px-8 py-6">
+      <SearchBar className="mb-6" />
       <FilterButtonGroup
         label="学年"
-        items={FIGMA_STRUCTURE.grades}
+        items={GRADES}
         selectedItems={selectedGrades}
-        onToggle={(item) => toggleFilter(selectedGrades, setSelectedGrades, item)}
+        onToggle={(item) => toggle(selectedGrades, setSelectedGrades, item)}
       />
-
-      {/* コース/領域フィルタ */}
       <FilterButtonGroup
         label="コース/領域"
-        items={FIGMA_STRUCTURE.courses}
+        items={COURSES}
         selectedItems={selectedCourses}
-        onToggle={(item) => toggleFilter(selectedCourses, setSelectedCourses, item)}
+        onToggle={(item) => toggle(selectedCourses, setSelectedCourses, item)}
       />
-
-      {/* クラスフィルタ */}
       <ClassButtonGroup
-        items={FIGMA_STRUCTURE.classes}
+        items={CLASSES}
         selectedItems={selectedClasses}
-        onToggle={(item) => toggleFilter(selectedClasses, setSelectedClasses, item)}
+        onToggle={(item) => toggle(selectedClasses, setSelectedClasses, item)}
       />
-
-      {/* 投稿されたノート一覧 */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {FIGMA_STRUCTURE.notes.map((note) => (
-          <NoteCard key={note.id} note={note} onClick={() => setSelectedLesson(note)} />
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {CLASS_LIST.map((cls) => (
+          <ClassCard key={cls.id} cls={cls} onClick={() => onSelectClass(cls)} />
         ))}
       </div>
-
-      {selectedLesson && (
-        <section className="mt-10 border-t border-gray-200 pt-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-            <div>
-              <p className="text-sm text-gray-500">{selectedLesson.tag || '共通クラス'} / {selectedLesson.year}</p>
-              <h1 className="text-2xl font-bold text-gray-900 mt-1">{selectedLesson.title}</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600">
-                授業概要、評価方法、各回の重要ポイントをまとめて確認できます。投稿ノートは初期状態では新着順で表示され、投稿後に回ごとのいいね順へ切り替えられます。
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenPost(selectedLesson)}
-              className="h-[47px] px-6 rounded-full bg-purple-500 text-white font-bold hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-200"
-            >
-              Post
-            </button>
-          </div>
-
-          <div className="mt-8 space-y-8">
-            {LESSON_SESSIONS.map((session) => {
-              const sessionNotes = getSessionNotes(session)
-              const isArchiveUnlocked = archivedSessions.includes(session.id)
-              const canUnlockArchive = canSortByLikes && sessionNotes.some((note) => note.likes >= 100)
-
-              return (
-                <section key={session.id} className="border border-gray-200 rounded-md p-4">
-                  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <div>
-                      <h2 className="font-bold text-gray-900">{session.title}</h2>
-                      <p className="text-xs text-gray-500">
-                        {isArchiveUnlocked ? 'アーカイブ解放済み' : '条件達成後、この回のアーカイブを永続的に閲覧できます'}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <FilterButton
-                        active={sortBySession[session.id] !== 'likes'}
-                        onClick={() => setSortBySession({ ...sortBySession, [session.id]: 'new' })}
-                      >
-                        新着順
-                      </FilterButton>
-                      <FilterButton
-                        active={sortBySession[session.id] === 'likes'}
-                        onClick={() => canSortByLikes && setSortBySession({ ...sortBySession, [session.id]: 'likes' })}
-                        className={!canSortByLikes ? 'opacity-50 cursor-not-allowed' : ''}
-                      >
-                        いいね順
-                      </FilterButton>
-                      <button
-                        type="button"
-                        disabled={!canUnlockArchive && !isArchiveUnlocked}
-                        onClick={() => onUnlockArchive(session.id)}
-                        className={`h-7 px-3 rounded-full text-sm border transition-colors ${
-                          isArchiveUnlocked
-                            ? 'bg-gray-900 border-gray-900 text-white'
-                            : canUnlockArchive
-                              ? 'bg-white border-purple-500 text-purple-600 hover:bg-purple-50'
-                              : 'bg-gray-50 border-gray-200 text-gray-400'
-                        }`}
-                      >
-                        Archive
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {sessionNotes.map((note) => (
-                      <article key={note.id} className="rounded-md border border-gray-200 bg-white overflow-hidden">
-                        <div className="aspect-square bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
-                          NOTE
-                        </div>
-                        <div className="p-3">
-                          <div className="flex items-center justify-between">
-                            <p className="font-bold text-sm text-gray-900">@{note.author}</p>
-                            <p className="text-xs text-gray-500">{note.date}</p>
-                          </div>
-                          <p className="mt-2 text-sm leading-6 text-gray-700">{note.text}</p>
-                          <p className="mt-3 text-sm font-bold text-gray-900">♡ {note.likes}</p>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              )
-            })}
-          </div>
-        </section>
-      )}
     </main>
   )
 }
 
-// =============================================================================
-// 3. Post画面（投稿画面：スタブ・ポップアップダイアログ表示）
-// =============================================================================
-// 役割: ノートを新規投稿する画面
-function Post({ lesson, onClose, onSubmit }) {
+// ─── 2. ClassNotes 画面（タブ + マソンリーグリッド） ──────────────
+
+function ClassNotes({ cls, postedNotes, bookmarkedNoteIds, onToggleBookmark, onPost, onNoteClick, onBack }) {
+  const [tab, setTab] = useState('new')
+
+  const myNotes = postedNotes.filter((n) => n.classId === cls.id)
+  const hasPosted = myNotes.length > 0
+
+  const allNotes = [
+    ...myNotes.map((n) => ({ ...n, h: 'h-52', bg: 'bg-purple-100' })),
+    ...SAMPLE_NOTES.filter((n) => n.classId === cls.id),
+  ]
+
+  const displayed =
+    tab === 'likes'
+      ? [...allNotes].sort((a, b) => b.likes - a.likes)
+      : tab === 'bookmarks'
+        ? allNotes.filter((n) => bookmarkedNoteIds.has(n.id))
+        : allNotes
+
+  const TABS = [
+    { key: 'new',       label: '新着順' },
+    { key: 'likes',     label: 'いいね順' },
+    { key: 'bookmarks', label: 'ブックマーク' },
+  ]
+
+  return (
+    <main className="flex-1 flex flex-col overflow-hidden">
+      <ClassHeader cls={cls} onBack={onBack} />
+
+      <div className="flex items-center px-4 border-b border-gray-100 shrink-0">
+        {TABS.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              tab === key
+                ? 'border-gray-900 text-gray-900'
+                : 'border-transparent text-gray-400 hover:text-gray-700'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <div className="flex-1" />
+        <button
+          type="button"
+          onClick={onPost}
+          className="h-8 px-5 rounded-full bg-purple-500 text-white text-xs font-bold hover:bg-purple-600 focus:outline-none"
+        >
+          ノートを投稿
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4">
+        {tab === 'likes' && !hasPosted ? (
+          <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+            <p className="font-bold text-gray-700">ノートを投稿するといいね順で閲覧できます</p>
+            <p className="text-sm mt-2">この授業にノートを投稿すると有効になります</p>
+            <button
+              type="button"
+              onClick={onPost}
+              className="mt-6 h-9 px-6 rounded-full bg-purple-500 text-white text-sm font-bold hover:bg-purple-600"
+            >
+              ノートを投稿する
+            </button>
+          </div>
+        ) : tab === 'bookmarks' && displayed.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+            <p className="font-bold text-gray-700">ブックマークはまだありません</p>
+            <p className="text-sm mt-2">ノートを開いて栞マークを押すと保存されます</p>
+          </div>
+        ) : displayed.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+            <p className="font-bold">まだノートがありません</p>
+            <button
+              type="button"
+              onClick={onPost}
+              className="mt-4 h-9 px-6 rounded-full bg-purple-500 text-white text-sm font-bold hover:bg-purple-600"
+            >
+              最初に投稿する
+            </button>
+          </div>
+        ) : (
+          <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3">
+            {displayed.map((note) => (
+              <NoteGridCard
+                key={note.id}
+                note={note}
+                bookmarked={bookmarkedNoteIds.has(note.id)}
+                onBookmark={onToggleBookmark}
+                onClick={() => onNoteClick(note)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
+  )
+}
+
+// ─── 3. NoteDetail 画面 ──────────────────────────────────────────
+
+function NoteDetail({ note, cls, isSaved, onToggleSave, onBack }) {
+  const [liked, setLiked] = useState(false)
+  const [commentsOpen, setCommentsOpen] = useState(false)
+
+  const related = SAMPLE_NOTES.filter((n) => n.id !== note.id).slice(0, 5)
+
+  return (
+    <main className="flex-1 flex flex-col overflow-hidden">
+      <ClassHeader cls={cls} onBack={onBack} />
+
+      <div className="flex-1 overflow-y-auto">
+        <div className="flex items-center px-4 py-4">
+          <div className="w-9 h-9 rounded-full bg-gray-300 mr-3 shrink-0" />
+          <span className="font-bold text-gray-900">{note.author}</span>
+        </div>
+
+        <div className="overflow-x-auto flex gap-3 px-4 pb-4">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`shrink-0 rounded-xl ${note.bg} w-[320px] h-[420px]`} />
+          ))}
+        </div>
+
+        {/* アクション行: ♡ | 💬toggle | flex-1 | 🔖 | ⋯ */}
+        <div className="flex items-center gap-4 px-4 py-3 border-t border-gray-100">
+          <button
+            type="button"
+            onClick={() => setLiked((v) => !v)}
+            className={`flex items-center gap-1.5 transition-colors ${
+              liked ? 'text-red-500' : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            <HeartIcon filled={liked} className="w-5 h-5" />
+            <span className="text-sm">{note.likes + (liked ? 1 : 0)}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCommentsOpen((v) => !v)}
+            className={`transition-colors ${
+              commentsOpen ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            <CommentIcon className="w-5 h-5" />
+          </button>
+
+          <div className="flex-1" />
+
+          <button
+            type="button"
+            onClick={onToggleSave}
+            className={`transition-colors ${isSaved ? 'text-gray-900' : 'text-gray-400 hover:text-gray-600'}`}
+          >
+            <BookmarkIcon saved={isSaved} className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => alert('このノートを報告しました')}
+            className="text-gray-400 hover:text-red-400 transition-colors"
+            title="報告する"
+          >
+            <FlagIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* コメント（💬で展開/折りたたみ） */}
+        {commentsOpen && (
+          <div className="border-t border-gray-100 px-4 py-3">
+            <p className="text-sm font-bold text-gray-900 mb-3">コメント：{note.commentCount}件</p>
+            {note.commentCount > 0 ? (
+              <div className="divide-y divide-gray-100">
+                {SAMPLE_COMMENTS.slice(0, note.commentCount).map((c) => (
+                  <div key={c.id} className="flex gap-3 py-3">
+                    <div className="w-8 h-8 rounded-full bg-gray-200 shrink-0" />
+                    <div>
+                      <p className="text-sm font-bold text-gray-900">{c.author}</p>
+                      <p className="text-sm text-gray-600 mt-0.5">{c.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400">まだコメントはありません</p>
+            )}
+          </div>
+        )}
+
+        <div className="border-t border-gray-100 p-4">
+          <div className="grid grid-cols-5 gap-2">
+            {related.map((n) => (
+              <div key={n.id} className={`aspect-square rounded-md ${n.bg}`} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}
+
+// ─── 4. PostModal（タグ複数選択 + タイトル + 画像） ──────────────
+
+function PostModal({ cls, onClose, onSubmit }) {
+  const [selectedTags, setSelectedTags] = useState([])
   const [title, setTitle] = useState('')
-  const [selectedGrade, setSelectedGrade] = useState('')
-  const [selectedCourse, setSelectedCourse] = useState('')
-  const [selectedClasses, setSelectedClasses] = useState([])
-  const [body, setBody] = useState('')
-  const [fileName, setFileName] = useState('')
 
-  const toggleClass = (item) => {
-    if (selectedClasses.includes(item)) {
-      setSelectedClasses(selectedClasses.filter((c) => c !== item))
-    } else {
-      setSelectedClasses([...selectedClasses, item])
-    }
-  }
+  const toggleTag = (tag) =>
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    )
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (!title.trim()) return
     onSubmit({
       id: `mine-${Date.now()}`,
-      sessionId: 1,
+      classId: cls.id,
       author: 'me',
-      text: body || title,
-      likes: 0,
-      date: 'たった今',
+      tags: selectedTags.length > 0 ? selectedTags : ['講義'],
       title,
-      grade: selectedGrade,
-      course: selectedCourse,
-      classes: selectedClasses,
-      fileName,
+      text: title,
+      likes: 0,
+      commentCount: 0,
+      date: 'たった今',
     })
-    onClose()
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-md bg-white p-6 shadow-lg">
-        <div className="flex items-start justify-between gap-4 mb-6">
-          <div>
-            <p className="text-sm text-gray-500">{lesson?.title || '授業'} / 第1回に投稿</p>
-            <h1 className="text-xl font-bold text-gray-900">ノートを投稿する</h1>
-          </div>
+      <div className="w-full max-w-lg rounded-2xl bg-white shadow-xl overflow-hidden">
+        <div className="px-5 pt-5 pb-4 border-b border-gray-100 flex items-center gap-4">
           <button
             type="button"
             onClick={onClose}
-            aria-label="投稿ダイアログを閉じる"
-            className="w-9 h-9 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50"
+            className="text-gray-400 hover:text-gray-700 shrink-0"
+            aria-label="閉じる"
           >
             ✕
           </button>
+          <div className="flex items-center gap-3">
+            <div className="w-14 h-14 rounded-lg bg-gray-300 shrink-0" />
+            <div>
+              <p className="font-bold text-sm text-gray-900">{cls.title}</p>
+              <p className="text-xs text-gray-400 mt-0.5">{cls.year}年度 {cls.semester}</p>
+            </div>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <label className="block">
-            <span className="block font-bold text-sm mb-2 text-gray-900">タイトル</span>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="ノートのタイトル"
-              className="w-full h-[47px] px-4 rounded-md border border-gray-200 bg-white text-base text-gray-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
-              required
-            />
-          </label>
+        <form onSubmit={handleSubmit} className="px-5 py-4">
+          <p className="text-sm font-bold text-gray-700 mb-2">ノートのタグ（複数選択可）</p>
+          <div className="flex gap-3 mb-5">
+            {NOTE_TAGS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => toggleTag(tag)}
+                className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full border transition-colors ${
+                  selectedTags.includes(tag)
+                    ? 'bg-purple-500 border-purple-500 text-white'
+                    : 'border-gray-200 text-gray-600 hover:border-purple-400'
+                }`}
+              >
+                <ChevronRightIcon className="w-3 h-3" />
+                {tag}
+              </button>
+            ))}
+          </div>
 
-          <section>
-            <p className="font-bold text-sm mb-2 text-gray-900">学年</p>
-            <div className="flex flex-wrap gap-2">
-              {FIGMA_STRUCTURE.grades.map((grade) => (
-                <FilterButton
-                  key={grade}
-                  active={selectedGrade === grade}
-                  onClick={() => setSelectedGrade(grade)}
-                >
-                  {grade}
-                </FilterButton>
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <p className="font-bold text-sm mb-2 text-gray-900">コース/領域</p>
-            <div className="flex flex-wrap gap-2">
-              {FIGMA_STRUCTURE.courses.map((course) => (
-                <FilterButton
-                  key={course}
-                  active={selectedCourse === course}
-                  onClick={() => setSelectedCourse(course)}
-                >
-                  {course}
-                </FilterButton>
-              ))}
-            </div>
-          </section>
-
-          <ClassButtonGroup
-            items={FIGMA_STRUCTURE.classes}
-            selectedItems={selectedClasses}
-            onToggle={toggleClass}
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="ノートタイトル"
+            className="w-full text-2xl font-medium text-gray-800 placeholder-gray-300 border-none outline-none bg-transparent mb-6 py-1"
+            required
           />
 
-          <label className="block">
-            <span className="block font-bold text-sm mb-2 text-gray-900">ノート本文</span>
-            <textarea
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="共有したい内容や補足を書いてください"
-              className="w-full min-h-[180px] p-4 rounded-md border border-gray-200 bg-white text-base text-gray-900 resize-y focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
-            />
-          </label>
-
-          <label className="block">
-            <span className="block font-bold text-sm mb-2 text-gray-900">ファイル</span>
-            <div className="flex items-center gap-3">
-              <input
-                type="file"
-                onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
-                className="block w-full text-sm text-gray-600 file:mr-4 file:h-9 file:px-4 file:rounded-full file:border file:border-gray-300 file:bg-white file:text-sm file:text-gray-900 hover:file:bg-gray-50"
-              />
-              {fileName && <span className="shrink-0 text-sm text-gray-500">{fileName}</span>}
-            </div>
-          </label>
-
-          <div className="flex items-center gap-4 pt-2">
-            <button
-              type="submit"
-              className="h-[47px] px-8 rounded-full bg-purple-500 text-white font-bold hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-200"
-            >
-              投稿する
+          <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+            <button type="button" className="text-gray-400 hover:text-gray-600">
+              <ImageIcon className="w-6 h-6" />
             </button>
             <button
-              type="button"
-              onClick={onClose}
-              className="h-[47px] px-6 rounded-full border border-gray-300 bg-white text-gray-900 font-bold hover:bg-gray-50"
+              type="submit"
+              className="h-10 px-7 rounded-full bg-green-500 text-white font-bold text-sm hover:bg-green-600 focus:outline-none"
             >
-              キャンセル
+              投稿する
             </button>
           </div>
         </form>
@@ -591,57 +675,38 @@ function Post({ lesson, onClose, onSubmit }) {
   )
 }
 
-// =============================================================================
-// 4. App（画面切替 + Yearパネル状態の親）
-// =============================================================================
-// 役割:
-//   - 現在表示中の画面（Home / Post）を保持する
-//   - Yearパネルの開閉と選択年度を保持する（Yearは画面ではないので画面切替には絡まない）
+// ─── App（ルーティング） ──────────────────────────────────────────
+
 function App() {
-  // 現在の画面名（'Home' | 'Post'）— Yearは画面ではないので含めない
-  const [currentPage, setCurrentPage] = useState('Home')
-  const [isPostOpen, setIsPostOpen] = useState(false)
-  const [postLesson, setPostLesson] = useState(FIGMA_STRUCTURE.notes[0])
+  const [view, setView] = useState('home')
+  const [selectedClass, setSelectedClass] = useState(null)
+  const [selectedNote, setSelectedNote] = useState(null)
   const [postedNotes, setPostedNotes] = useState([])
-  const [canSortByLikes, setCanSortByLikes] = useState(false)
-  const [archivedSessions, setArchivedSessions] = useState([])
-
-  // Yearパネルの開閉状態（Sidebarの「Year」クリックでトグル）
+  const [bookmarkedNoteIds, setBookmarkedNoteIds] = useState(new Set())
+  const [isPostOpen, setIsPostOpen] = useState(false)
   const [isYearOpen, setIsYearOpen] = useState(false)
-
-  // 現在選択中の年度（デフォルトは最新の2026）
-  // TODO: 年度切替は Home/Post の表示内容のフィルタに使う想定
   const [selectedYear, setSelectedYear] = useState(2026)
 
-  const openPostDialog = (lesson = FIGMA_STRUCTURE.notes[0]) => {
-    setPostLesson(lesson)
-    setIsPostOpen(true)
-  }
+  const toggleBookmark = (noteId) =>
+    setBookmarkedNoteIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(noteId)) next.delete(noteId)
+      else next.add(noteId)
+      return next
+    })
 
   const handleNavigate = (page) => {
-    if (page === 'Post') {
-      openPostDialog()
-      return
-    }
-    setCurrentPage(page)
-  }
-
-  const handleSubmitPost = (note) => {
-    setPostedNotes([note, ...postedNotes])
-    setCanSortByLikes(true)
-  }
-
-  const unlockArchive = (sessionId) => {
-    if (!archivedSessions.includes(sessionId)) {
-      setArchivedSessions([...archivedSessions, sessionId])
+    if (page === 'Home') {
+      setView('home')
+      setSelectedClass(null)
+      setSelectedNote(null)
     }
   }
 
   return (
     <div className="flex min-h-screen bg-white">
-      {/* 共通：サイドバー（全画面に常駐 / Yearで右隣にパネル展開） */}
       <Sidebar
-        currentPage={isPostOpen ? 'Post' : currentPage}
+        currentPage={view === 'home' ? 'Home' : 'other'}
         onNavigate={handleNavigate}
         isYearOpen={isYearOpen}
         onToggleYear={() => setIsYearOpen((v) => !v)}
@@ -649,21 +714,51 @@ function App() {
         onSelectYear={setSelectedYear}
       />
 
-      {/* メイン領域：currentPageに応じて画面を差し替える（Yearは画面切替に関与しない） */}
-      {currentPage === 'Home' && (
+      {view === 'home' && (
         <Home
-          postedNotes={postedNotes}
-          canSortByLikes={canSortByLikes}
-          archivedSessions={archivedSessions}
-          onOpenPost={openPostDialog}
-          onUnlockArchive={unlockArchive}
+          onSelectClass={(cls) => {
+            setSelectedClass(cls)
+            setView('classNotes')
+          }}
         />
       )}
-      {isPostOpen && (
-        <Post
-          lesson={postLesson}
+
+      {view === 'classNotes' && selectedClass && (
+        <ClassNotes
+          cls={selectedClass}
+          postedNotes={postedNotes}
+          bookmarkedNoteIds={bookmarkedNoteIds}
+          onToggleBookmark={toggleBookmark}
+          onPost={() => setIsPostOpen(true)}
+          onNoteClick={(note) => {
+            setSelectedNote(note)
+            setView('noteDetail')
+          }}
+          onBack={() => {
+            setView('home')
+            setSelectedClass(null)
+          }}
+        />
+      )}
+
+      {view === 'noteDetail' && selectedClass && selectedNote && (
+        <NoteDetail
+          note={selectedNote}
+          cls={selectedClass}
+          isSaved={bookmarkedNoteIds.has(selectedNote.id)}
+          onToggleSave={() => toggleBookmark(selectedNote.id)}
+          onBack={() => setView('classNotes')}
+        />
+      )}
+
+      {isPostOpen && selectedClass && (
+        <PostModal
+          cls={selectedClass}
           onClose={() => setIsPostOpen(false)}
-          onSubmit={handleSubmitPost}
+          onSubmit={(note) => {
+            setPostedNotes((prev) => [note, ...prev])
+            setIsPostOpen(false)
+          }}
         />
       )}
     </div>
