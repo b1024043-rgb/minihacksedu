@@ -135,6 +135,7 @@ const CLASS_LIST = [
   { id: 4, tag: 'ABCDクラス', title: '確率論', semester: '後期', year: 2026 },
   { id: 5, tag: 'EFGHクラス', title: 'コンピュータネットワーク', semester: '前期', year: 2026 },
   { id: 6, tag: 'IJKLクラス', title: 'プログラミング言語論', semester: '後期', year: 2026 },
+  { id: 7, tag: 'ABCDEFGHIJKLクラス', title: 'キャリアガイダンス', semester: '前期', year: 2026 }
   // ↑ この行の下に追加する
 ]
 
