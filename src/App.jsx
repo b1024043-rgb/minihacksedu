@@ -281,7 +281,7 @@ function ClassCard({ cls, onClick }) {
             ヒント: className に以下を追加すると丸いバッジになる
               bg-purple-100  rounded-full  px-2  py-0.5  text-purple-700
             完成条件: 「ABCDクラス」などのタグがカプセル型のバッジとして表示されている */}
-        {cls.tag && <p className="text-xs text-gray-500 mb-0.5">{cls.tag}</p>}
+        {cls.tag && <p className="text-xs text-gray-500 mb-0.5 bg-purple-100 rounded-full px-2 py-0.5 text-purple-700 ">{cls.tag}</p>}
         <p className="font-bold text-sm text-gray-900 truncate">{cls.title}</p>
         {/* TODO [M3-T1] cls.semester の値に応じて学期バッジを追加しよう
             cls.semester には '前期' か '後期' が入っている
