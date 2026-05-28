@@ -170,6 +170,8 @@ const SAMPLE_NOTES = [
   { id: 'n8',  author: 'leo',   tag: '講義',  title: '板書メモ',     likes: 19, commentCount: 4, date: '3日前',   h: 'h-60', bg: 'bg-gray-300' },
   { id: 'n9',  author: 'hana',  tag: '課題',  title: 'レポート',     likes: 9,  commentCount: 1, date: '3日前',   h: 'h-56', bg: 'bg-zinc-300' },
   { id: 'n10', author: 'masa',  tag: '講義',  title: 'スライドメモ', likes: 27, commentCount: 6, date: '4日前',   h: 'h-44', bg: 'bg-slate-200' },
+  { id: 'n11', author: 'eito',  tag: '課題',  title: 'ノートタイトル1',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-52', bg: 'bg-purple-100',},
+  { id: 'n12', author: 'eito',  tag: '課題',  title: 'ノートタイトル2',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-72', bg: 'bg-gray-100',}
 ]
 
 const SAMPLE_COMMENTS = [
