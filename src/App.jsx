@@ -121,7 +121,7 @@ const YEARS = Array.from({ length: 11 }, (_, i) => 2026 - i)
 // 追加後にPostModalを開くと「実験」ボタンが増えているはず
 // コードを何も変えなくても自動で反映される仕組みを確認しよう
 //   → PostModal の中で NOTE_TAGS を .map() しているのを探してみよう
-const NOTE_TAGS = ['課題', '講義', '過去問']
+const NOTE_TAGS = ['課題', '講義', '過去問','実験']
 
 // TODO [M1-T2] CLASS_LIST に自分の好きな授業を1件追加しよう
 // - 既存の行をコピーして末尾に貼り付け、中身を書き換えるだけでOK
@@ -192,7 +192,7 @@ const SAMPLE_COMMENTS = [
 //
 // ※ この段階では絞り込みはしなくてよい（M4-T2 で実装する）
 // 確認: 入力内容が入力欄に表示されればOK
-function SearchBar({ placeholder = '検索する', className = '' }) {
+function SearchBar({ placeholder = '授業名・キーワードで検索', className = '' }) {
   return (
     <div className={`relative ${className}`}>
       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
