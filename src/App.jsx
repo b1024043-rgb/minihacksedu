@@ -162,18 +162,18 @@ const SESSIONS_TEMPLATE = [
 // 確認: ClassNotes画面のグリッドに追加したカードが表示されていること
 // マソンリーグリッド用サンプルノート（高さバリエーション）
 const SAMPLE_NOTES = [
-  { id: 'n1',  author: 'Mike',  tag: '課題',  title: '第1回ノート',   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
-  { id: 'n2',  author: 'mika',  tag: '講義',  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
-  { id: 'n3',  author: 'ren',   tag: '過去問', title: '過去問集',     likes: 24, commentCount: 5, date: '1時間前', h: 'h-64', bg: 'bg-stone-200' },
-  { id: 'n4',  author: 'sora',  tag: '課題',  title: '課題レポート', likes: 6,  commentCount: 0, date: '2時間前', h: 'h-44', bg: 'bg-zinc-200' },
-  { id: 'n5',  author: 'yui',   tag: '講義',  title: '講義ノート',   likes: 31, commentCount: 7, date: '昨日',    h: 'h-72', bg: 'bg-gray-200' },
-  { id: 'n6',  author: 'kai',   tag: '課題',  title: 'まとめ資料',   likes: 15, commentCount: 2, date: '昨日',    h: 'h-48', bg: 'bg-slate-300' },
-  { id: 'n7',  author: 'aya',   tag: '過去問', title: '解答例',       likes: 42, commentCount: 9, date: '2日前',   h: 'h-40', bg: 'bg-stone-300' },
-  { id: 'n8',  author: 'leo',   tag: '講義',  title: '板書メモ',     likes: 19, commentCount: 4, date: '3日前',   h: 'h-60', bg: 'bg-gray-300' },
-  { id: 'n9',  author: 'hana',  tag: '課題',  title: 'レポート',     likes: 9,  commentCount: 1, date: '3日前',   h: 'h-56', bg: 'bg-zinc-300' },
-  { id: 'n10', author: 'masa',  tag: '講義',  title: 'スライドメモ', likes: 27, commentCount: 6, date: '4日前',   h: 'h-44', bg: 'bg-slate-200' },
-  { id: 'n11', author: 'eito',  tag: '課題',  title: 'ノートタイトル1',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-52', bg: 'bg-purple-100',},
-  { id: 'n12', author: 'eito',  tag: '課題',  title: 'ノートタイトル2',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-72', bg: 'bg-gray-100',}
+  { id: 'n1',  author: 'Mike',  tags: ['課題'],  title: '第1回ノート',　   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
+  { id: 'n2',  author: 'mika',  tags: ['講義'],  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
+  { id: 'n3',  author: 'ren',   tags: ['過去問'], title: '過去問集',     likes: 24, commentCount: 5, date: '1時間前', h: 'h-64', bg: 'bg-stone-200' },
+  { id: 'n4',  author: 'sora',  tags: ['課題'],  title: '課題レポート', likes: 6,  commentCount: 0, date: '2時間前', h: 'h-44', bg: 'bg-zinc-200' },
+  { id: 'n5',  author: 'yui',   tags: ['講義'],  title: '講義ノート',   likes: 31, commentCount: 7, date: '昨日',    h: 'h-72', bg: 'bg-gray-200' },
+  { id: 'n6',  author: 'kai',   tags: ['課題'],  title: 'まとめ資料',   likes: 15, commentCount: 2, date: '昨日',    h: 'h-48', bg: 'bg-slate-300' },
+  { id: 'n7',  author: 'aya',   tags: ['過去問'], title: '解答例',       likes: 42, commentCount: 9, date: '2日前',   h: 'h-40', bg: 'bg-stone-300' },
+  { id: 'n8',  author: 'leo',   tags: ['講義'],  title: '板書メモ',     likes: 19, commentCount: 4, date: '3日前',   h: 'h-60', bg: 'bg-gray-300' },
+  { id: 'n9',  author: 'hana',  tags: ['課題'],  title: 'レポート',     likes: 9,  commentCount: 1, date: '3日前',   h: 'h-56', bg: 'bg-zinc-300' },
+  { id: 'n10', author: 'masa',  tags: ['講義'],  title: 'スライドメモ', likes: 27, commentCount: 6, date: '4日前',   h: 'h-44', bg: 'bg-slate-200' },
+  { id: 'n11', author: 'eito',  tags: ['課題'],  title: 'ノートタイトル1',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-52', bg: 'bg-purple-100',},
+  { id: 'n12', author: 'eito',  tags: ['課題'],  title: 'ノートタイトル2',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-72', bg: 'bg-gray-100',}
 ]
 
 const SAMPLE_COMMENTS = [
