@@ -162,7 +162,7 @@ const SESSIONS_TEMPLATE = [
 // 確認: ClassNotes画面のグリッドに追加したカードが表示されていること
 // マソンリーグリッド用サンプルノート（高さバリエーション）
 const SAMPLE_NOTES = [
-  { id: 'n1',  author: 'Mike',  tags: ['課題'],  title: '第1回ノート',   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
+  { id: 'n1',  author: 'Mike',  tags: ['課題'],  title: '第1回ノート',　   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
   { id: 'n2',  author: 'mika',  tags: ['講義'],  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
   { id: 'n3',  author: 'ren',   tags: ['過去問'], title: '過去問集',     likes: 24, commentCount: 5, date: '1時間前', h: 'h-64', bg: 'bg-stone-200' },
   { id: 'n4',  author: 'sora',  tags: ['課題'],  title: '課題レポート', likes: 6,  commentCount: 0, date: '2時間前', h: 'h-44', bg: 'bg-zinc-200' },
