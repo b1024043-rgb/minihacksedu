@@ -162,7 +162,7 @@ const SESSIONS_TEMPLATE = [
 // 確認: ClassNotes画面のグリッドに追加したカードが表示されていること
 // マソンリーグリッド用サンプルノート（高さバリエーション）
 const SAMPLE_NOTES = [
-  { id: 'n1',  author: 'Mike',  tags: ['課題'],  title: '第1回ノート',　   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
+  { id: 'n1',  author: 'Mike',  tags: ['課題'],  title: '第1回ノート',   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
   { id: 'n2',  author: 'mika',  tags: ['講義'],  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
   { id: 'n3',  author: 'ren',   tags: ['過去問'], title: '過去問集',     likes: 24, commentCount: 5, date: '1時間前', h: 'h-64', bg: 'bg-stone-200' },
   { id: 'n4',  author: 'sora',  tags: ['課題'],  title: '課題レポート', likes: 6,  commentCount: 0, date: '2時間前', h: 'h-44', bg: 'bg-zinc-200' },
@@ -293,7 +293,7 @@ function ClassCard({ cls, onClick }) {
             後期 → bg-orange-100 text-orange-700 のバッジ
             ヒント: {cls.semester === '前期' ? (前期用JSX) : (後期用JSX)} のように三項演算子を使う
             完成条件: カードに前期/後期のバッジが色違いで表示されている */}
-        <p className="text-xs text-gray-400 text-right mt-1">{cls.year}年度　{cls.semester}</p>
+        <p className="text-xs text-gray-400 text-right mt-1">{cls.year}年度{cls.semester}</p>
       </div>
     </button>
   )
@@ -482,7 +482,7 @@ function ClassSessions({ cls, sessions, postedNotes, onSelectSession, onBack }) 
       <div className="mb-6">
         {cls.tag && <p className="text-xs text-gray-400">{cls.tag}</p>}
         <h1 className="text-xl font-bold text-gray-900 mt-0.5">{cls.title}</h1>
-        <p className="text-sm text-gray-400 mt-0.5">{cls.year}年度　{cls.semester}</p>
+        <p className="text-sm text-gray-400 mt-0.5">{cls.year}年度{cls.semester}</p>
       </div>
 
       <div className="space-y-2">
@@ -778,7 +778,7 @@ function PostModal({ cls, session, onClose, onSubmit }) {
             <div className="w-14 h-14 rounded-lg bg-gray-300 shrink-0" />
             <div>
               <p className="font-bold text-sm text-gray-900">{cls.title}</p>
-              <p className="text-xs text-gray-400 mt-0.5">{cls.year}年度　{cls.semester}</p>
+              <p className="text-xs text-gray-400 mt-0.5">{cls.year}年度{cls.semester}</p>
             </div>
           </div>
         </div>
