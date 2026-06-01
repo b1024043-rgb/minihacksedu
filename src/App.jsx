@@ -121,7 +121,7 @@ const YEARS = Array.from({ length: 11 }, (_, i) => 2026 - i)
 // 追加後にPostModalを開くと「実験」ボタンが増えているはず
 // コードを何も変えなくても自動で反映される仕組みを確認しよう
 //   → PostModal の中で NOTE_TAGS を .map() しているのを探してみよう
-const NOTE_TAGS = ['課題', '講義', '過去問']
+const NOTE_TAGS = ['課題', '講義', '過去問','実験']
 
 // TODO [M1-T2] CLASS_LIST に自分の好きな授業を1件追加しよう
 // - 既存の行をコピーして末尾に貼り付け、中身を書き換えるだけでOK
@@ -135,6 +135,9 @@ const CLASS_LIST = [
   { id: 4, tag: 'ABCDクラス', title: '確率論', semester: '後期', year: 2026 },
   { id: 5, tag: 'EFGHクラス', title: 'コンピュータネットワーク', semester: '前期', year: 2026 },
   { id: 6, tag: 'IJKLクラス', title: 'プログラミング言語論', semester: '後期', year: 2026 },
+  { id: 7, tag: 'ABCDEFGHIJKLクラス', title: 'キャリアガイダンス', semester: '前期', year: 2026 },
+  { id: 8, tag: 'ABCDクラス', title: '卒業研究',  semester: '通年', year: 2026 },
+  { id: 9, tag: 'EFGHクラス', title: '特別演習',   semester: '通年', year: 2026 },
   // ↑ この行の下に追加する
 ]
 
@@ -159,16 +162,18 @@ const SESSIONS_TEMPLATE = [
 // 確認: ClassNotes画面のグリッドに追加したカードが表示されていること
 // マソンリーグリッド用サンプルノート（高さバリエーション）
 const SAMPLE_NOTES = [
-  { id: 'n1',  author: 'Mike',  tag: '課題',  title: '第1回ノート',   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
-  { id: 'n2',  author: 'mika',  tag: '講義',  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
-  { id: 'n3',  author: 'ren',   tag: '過去問', title: '過去問集',     likes: 24, commentCount: 5, date: '1時間前', h: 'h-64', bg: 'bg-stone-200' },
-  { id: 'n4',  author: 'sora',  tag: '課題',  title: '課題レポート', likes: 6,  commentCount: 0, date: '2時間前', h: 'h-44', bg: 'bg-zinc-200' },
-  { id: 'n5',  author: 'yui',   tag: '講義',  title: '講義ノート',   likes: 31, commentCount: 7, date: '昨日',    h: 'h-72', bg: 'bg-gray-200' },
-  { id: 'n6',  author: 'kai',   tag: '課題',  title: 'まとめ資料',   likes: 15, commentCount: 2, date: '昨日',    h: 'h-48', bg: 'bg-slate-300' },
-  { id: 'n7',  author: 'aya',   tag: '過去問', title: '解答例',       likes: 42, commentCount: 9, date: '2日前',   h: 'h-40', bg: 'bg-stone-300' },
-  { id: 'n8',  author: 'leo',   tag: '講義',  title: '板書メモ',     likes: 19, commentCount: 4, date: '3日前',   h: 'h-60', bg: 'bg-gray-300' },
-  { id: 'n9',  author: 'hana',  tag: '課題',  title: 'レポート',     likes: 9,  commentCount: 1, date: '3日前',   h: 'h-56', bg: 'bg-zinc-300' },
-  { id: 'n10', author: 'masa',  tag: '講義',  title: 'スライドメモ', likes: 27, commentCount: 6, date: '4日前',   h: 'h-44', bg: 'bg-slate-200' },
+  { id: 'n1',  author: 'Mike',  tags: '課題',  title: '第1回ノート',   likes: 12, commentCount: 3, date: '5分前',   h: 'h-52', bg: 'bg-gray-300' },
+  { id: 'n2',  author: 'mika',  tags: '講義',  title: '講義まとめ',   likes: 8,  commentCount: 1, date: '18分前',  h: 'h-36', bg: 'bg-slate-200' },
+  { id: 'n3',  author: 'ren',   tags: '過去問', title: '過去問集',     likes: 24, commentCount: 5, date: '1時間前', h: 'h-64', bg: 'bg-stone-200' },
+  { id: 'n4',  author: 'sora',  tags: '課題',  title: '課題レポート', likes: 6,  commentCount: 0, date: '2時間前', h: 'h-44', bg: 'bg-zinc-200' },
+  { id: 'n5',  author: 'yui',   tags: '講義',  title: '講義ノート',   likes: 31, commentCount: 7, date: '昨日',    h: 'h-72', bg: 'bg-gray-200' },
+  { id: 'n6',  author: 'kai',   tags: '課題',  title: 'まとめ資料',   likes: 15, commentCount: 2, date: '昨日',    h: 'h-48', bg: 'bg-slate-300' },
+  { id: 'n7',  author: 'aya',   tags: '過去問', title: '解答例',       likes: 42, commentCount: 9, date: '2日前',   h: 'h-40', bg: 'bg-stone-300' },
+  { id: 'n8',  author: 'leo',   tags: '講義',  title: '板書メモ',     likes: 19, commentCount: 4, date: '3日前',   h: 'h-60', bg: 'bg-gray-300' },
+  { id: 'n9',  author: 'hana',  tags: '課題',  title: 'レポート',     likes: 9,  commentCount: 1, date: '3日前',   h: 'h-56', bg: 'bg-zinc-300' },
+  { id: 'n10', author: 'masa',  tags: '講義',  title: 'スライドメモ', likes: 27, commentCount: 6, date: '4日前',   h: 'h-44', bg: 'bg-slate-200' },
+  { id: 'n11', author: 'eito',  tags: '課題',  title: 'ノートタイトル1',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-52', bg: 'bg-purple-100',},
+  { id: 'n12', author: 'eito',  tags: '課題',  title: 'ノートタイトル2',linkes:0,commentCount: 0,  date: 'たった今' ,h: 'h-72', bg: 'bg-gray-100',}
 ]
 
 const SAMPLE_COMMENTS = [
@@ -191,7 +196,7 @@ const SAMPLE_COMMENTS = [
 //
 // ※ この段階では絞り込みはしなくてよい（M4-T2 で実装する）
 // 確認: 入力内容が入力欄に表示されればOK
-function SearchBar({ placeholder = '検索する', className = '' }) {
+function SearchBar({ placeholder = '授業名・キーワードで検索', className = '' }) {
   return (
     <div className={`relative ${className}`}>
       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
@@ -280,7 +285,7 @@ function ClassCard({ cls, onClick }) {
             ヒント: className に以下を追加すると丸いバッジになる
               bg-purple-100  rounded-full  px-2  py-0.5  text-purple-700
             完成条件: 「ABCDクラス」などのタグがカプセル型のバッジとして表示されている */}
-        {cls.tag && <p className="text-xs text-gray-500 mb-0.5">{cls.tag}</p>}
+        {cls.tag && <p className="text-xs text-gray-500 mb-0.5 bg-purple-100 rounded-full px-2 py-0.5 text-purple-700 ">{cls.tag}</p>}
         <p className="font-bold text-sm text-gray-900 truncate">{cls.title}</p>
         {/* TODO [M3-T1] cls.semester の値に応じて学期バッジを追加しよう
             cls.semester には '前期' か '後期' が入っている
@@ -288,6 +293,15 @@ function ClassCard({ cls, onClick }) {
             後期 → bg-orange-100 text-orange-700 のバッジ
             ヒント: {cls.semester === '前期' ? (前期用JSX) : (後期用JSX)} のように三項演算子を使う
             完成条件: カードに前期/後期のバッジが色違いで表示されている */}
+            <span className={`text-xs rounded-full px-2 py-0.5 ${
+              cls.semester === '前期'
+              ? 'bg-blue-100 text-blue-700'
+              : 'bg-orange-100 text-orange-700'
+              }`}>
+                {cls.semester}
+              </span>
+
+            
         <p className="text-xs text-gray-400 text-right mt-1">{cls.year}年度　{cls.semester}</p>
       </div>
     </button>
