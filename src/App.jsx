@@ -293,6 +293,15 @@ function ClassCard({ cls, onClick }) {
             後期 → bg-orange-100 text-orange-700 のバッジ
             ヒント: {cls.semester === '前期' ? (前期用JSX) : (後期用JSX)} のように三項演算子を使う
             完成条件: カードに前期/後期のバッジが色違いで表示されている */}
+            <span className={`text-xs rounded-full px-2 py-0.5 ${
+              cls.semester === '前期'
+              ? 'bg-blue-100 text-blue-700'
+              : 'bg-orange-100 text-orange-700'
+              }`}>
+                {cls.semester}
+              </span>
+
+            
         <p className="text-xs text-gray-400 text-right mt-1">{cls.year}年度　{cls.semester}</p>
       </div>
     </button>
