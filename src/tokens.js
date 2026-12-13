@@ -88,7 +88,7 @@ export const shadows = {
 export const componentStructure = {
   sidebar: {//サイドバーの幅とアイテム
     width: '77px',
-    items: ['Home', 'Post', 'Year'],
+    items: ['Home', 'Year'],
   },
   noteCard: {//ノートカードのサムネイルの幅と高さ
     thumbnailWidth: '80px',
